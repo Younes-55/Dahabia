@@ -1,0 +1,137 @@
+import type { Order } from '../types';
+import { addresses } from './addresses';
+
+const defaultAddress = addresses.find(a => a.isDefault);
+if (!defaultAddress) {
+  throw new Error("Default address is not defined in addresses.ts");
+}
+
+export const orders: Order[] = [
+  {
+    id: 'DHB-1024',
+    date: '2024-07-20',
+    status: 'delivered',
+    total: 139.95,
+    items: [
+      {
+        id: 1,
+        name: 'زيت المائدة كريسطال',
+        price: 95.95,
+        weight: '5 لتر',
+        image: '/images/oil.png',
+        category: 'الزيت والسكر',
+        onSale: true,
+        originalPrice: 102.50,
+        quantity: 1,
+        rating: 4.5,
+        ratingCount: 120,
+      },
+      {
+        id: 5,
+        name: 'تونة بالزيت النباتي',
+        price: 21.50,
+        weight: '3x80 غ',
+        image: '/images/tuna.png',
+        category: 'معلبات',
+        onSale: true,
+        originalPrice: 24.00,
+        quantity: 2,
+        rating: 4.3,
+        ratingCount: 78,
+      },
+    ],
+    trackingHistory: [
+        { status: 'pending', date: '2024-07-20T10:00:00Z' },
+        { status: 'confirmed', date: '2024-07-20T10:05:00Z' },
+        { status: 'shipped', date: '2024-07-20T10:30:00Z' },
+        { status: 'delivered', date: '2024-07-20T11:00:00Z' },
+    ],
+    shippingAddress: defaultAddress,
+  },
+  {
+    id: 'DHB-1023',
+    date: '2024-07-18',
+    status: 'shipped',
+    total: 48.45,
+    items: [
+      {
+        id: 3,
+        name: 'شاي سلطان شعرة',
+        price: 15.75,
+        weight: '200 غ',
+        image: '/images/tea.png',
+        category: 'قهوة وشاي',
+        onSale: false,
+        quantity: 1,
+        rating: 4.7,
+        ratingCount: 180,
+      },
+      {
+        id: 4,
+        name: 'قهوة سريعة الذوبان',
+        price: 28.95,
+        weight: '100 غ',
+        image: '/images/coffee.png',
+        category: 'قهوة وشاي',
+        onSale: false,
+        quantity: 1,
+        rating: 4.6,
+        ratingCount: 95,
+      },
+       {
+        id: 7,
+        name: 'ياغورت كريمي بالفانيلا',
+        price: 2.50,
+        weight: '110 غ',
+        image: '/images/yogurt.png',
+        category: 'حليب و مشتقاته',
+        onSale: false,
+        quantity: 1,
+        rating: 4.9,
+        ratingCount: 310,
+      },
+    ],
+    trackingHistory: [
+        { status: 'pending', date: '2024-07-18T14:00:00Z' },
+        { status: 'confirmed', date: '2024-07-18T14:10:00Z' },
+        { status: 'shipped', date: '2024-07-18T15:00:00Z' },
+    ],
+    shippingAddress: defaultAddress,
+  },
+  {
+    id: 'DHB-1022',
+    date: '2024-07-15',
+    status: 'pending',
+    total: 30.20,
+    items: [
+       {
+        id: 10,
+        name: 'منظف الأرضيات والجدران',
+        price: 18.95,
+        weight: '1 لتر',
+        image: '/images/cleaner.png',
+        category: 'تنظيف المنزل',
+        onSale: false,
+        quantity: 1,
+        rating: 4.4,
+        ratingCount: 88,
+      },
+       {
+        id: 6,
+        name: 'عصير البرتقال فالنسيا',
+        price: 11.25,
+        weight: '1 لتر',
+        image: '/images/juice.png',
+        category: 'مشروبات غازية',
+        onSale: false,
+        quantity: 1,
+        rating: 4.2,
+        ratingCount: 65,
+      },
+    ],
+    trackingHistory: [
+        { status: 'pending', date: '2024-07-15T09:30:00Z' },
+    ],
+    shippingAddress: defaultAddress,
+  },
+];
