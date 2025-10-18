@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { PackageIcon } from '../components/icons/PackageIcon';
 import type { Order, OrderStatus } from '../types';
+import { OrderCardSkeleton } from '../components/skeletons';
 
 const getStatusClasses = (status: OrderStatus) => {
   switch (status) {
@@ -50,7 +51,7 @@ const OrderCard: React.FC<OrderCardProps> = ({ order, onSelect }) => (
         </div>
         <div className="flex items-center gap-2">
             {order.items.slice(0, 3).map(item => (
-                <img key={item.id} src={item.image} alt={item.name} className="w-10 h-10 object-contain rounded-md border p-1" />
+                <img key={item.id} src={item.images[0]} alt={item.name} className="w-10 h-10 object-contain rounded-md border p-1" />
             ))}
             {order.items.length > 3 && (
                 <div className="w-10 h-10 bg-gray-100 rounded-md flex items-center justify-center text-xs font-bold text-gray-500">
@@ -74,6 +75,24 @@ interface OrdersPageProps {
 }
 
 const OrdersPage: React.FC<OrdersPageProps> = ({ orders, onOrderSelect }) => {
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLoading(false), 1200);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        <h1 className="text-2xl font-bold text-gray-800 mb-4">طلباتي</h1>
+        <OrderCardSkeleton />
+        <OrderCardSkeleton />
+        <OrderCardSkeleton />
+      </div>
+    );
+  }
+
   if (orders.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center text-center h-full pt-16">

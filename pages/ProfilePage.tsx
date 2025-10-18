@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { UserCircleIcon } from '../components/icons/UserCircleIcon';
 import { OrderIcon } from '../components/icons/OrderIcon';
 import { MapPinIcon } from '../components/icons/MapPinIcon';
@@ -13,7 +13,9 @@ import { PhoneArrowUpRightIcon } from '../components/icons/PhoneArrowUpRightIcon
 import { InformationCircleIcon } from '../components/icons/InformationCircleIcon';
 import { ShareIcon } from '../components/icons/ShareIcon';
 import { StarIcon } from '../components/icons/StarIcon';
+import { CogIcon } from '../components/icons/CogIcon';
 import type { Page } from '../types';
+import { ProfileInfoSkeleton } from '../components/skeletons';
 
 interface ProfilePageProps {
   onNavigate: (page: Page) => void;
@@ -22,6 +24,13 @@ interface ProfilePageProps {
 }
 
 const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate, onOpenChat, currentPage }) => {
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLoading(false), 700);
+    return () => clearTimeout(timer);
+  }, []);
+
   const handleShare = async () => {
     if (navigator.share) {
       try {
@@ -42,13 +51,17 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate, onOpenChat, curre
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-4 bg-white p-4 rounded-lg shadow-sm">
-        <UserCircleIcon className="w-16 h-16 text-gray-400 flex-shrink-0" />
-        <div>
-          <h1 className="text-xl font-bold text-gray-800">أحمد العلمي</h1>
-          <p className="text-gray-500 text-sm">ahmed.alami@email.com</p>
+      {isLoading ? (
+        <ProfileInfoSkeleton />
+      ) : (
+        <div className="flex items-center gap-4 bg-white p-4 rounded-lg shadow-sm">
+          <UserCircleIcon className="w-16 h-16 text-gray-400 flex-shrink-0" />
+          <div>
+            <h1 className="text-xl font-bold text-gray-800">أحمد العلمي</h1>
+            <p className="text-gray-500 text-sm">ahmed.alami@email.com</p>
+          </div>
         </div>
-      </div>
+      )}
 
       <ProfileSection title="حسابي">
         <ProfileLink icon={DocumentTextIcon} label="معلوماتي" onClick={() => notImplemented('معلوماتي')} />
@@ -60,6 +73,10 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate, onOpenChat, curre
         <ProfileLink icon={OrderIcon} label="طلباتي" onClick={() => onNavigate('orders')} isActive={currentPage === 'orders'}/>
         <ProfileLink icon={HeartIcon} label="قائمة الرغبات" onClick={() => onNavigate('wishlist')} isActive={currentPage === 'wishlist'} />
         <ProfileLink icon={EyeIcon} label="اطلعت عليها مؤخرا" onClick={() => notImplemented('اطلعت عليها مؤخرا')} />
+      </ProfileSection>
+      
+      <ProfileSection title="إدارة المتجر">
+        <ProfileLink icon={CogIcon} label="لوحة التحكم" onClick={() => onNavigate('control_panel')} isActive={currentPage === 'control_panel'} />
       </ProfileSection>
 
       <ProfileSection title="الدعم">

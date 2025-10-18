@@ -36,11 +36,15 @@ const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ order, onBack }) 
 
        <div className="bg-white p-4 rounded-lg shadow-sm">
          <h2 className="font-bold text-gray-800 mb-3">ملخص الطلب</h2>
-         <ul className="space-y-2">
+         <ul className="space-y-3">
             {order.items.map(item => (
-                <li key={item.id} className="flex justify-between items-center text-sm">
-                    <span className="text-gray-600">{item.name} <span className="text-gray-400">(x{item.quantity})</span></span>
-                    <span className="font-medium text-gray-800">{(item.price * item.quantity).toFixed(2)} د.م</span>
+                <li key={item.id} className="flex items-center gap-3 text-sm">
+                    <img src={item.images[0]} alt={item.name} className="w-12 h-12 object-contain rounded-md border p-1 bg-white flex-shrink-0" />
+                    <div className="flex-grow">
+                        <p className="text-gray-800 font-medium">{item.name}</p>
+                        <p className="text-gray-500 text-xs">الكمية: {item.quantity}</p>
+                    </div>
+                    <span className="font-semibold text-gray-800 shrink-0">{(item.price * item.quantity).toFixed(2)} د.م</span>
                 </li>
             ))}
          </ul>

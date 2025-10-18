@@ -8,7 +8,7 @@ export interface Product {
   price: number;
   originalPrice?: number;
   weight: string;
-  image: string;
+  images: string[];
   category: string;
   onSale: boolean;
   description?: string;
@@ -23,6 +23,8 @@ export interface CartItem extends Product {
 export interface Category {
   name: string;
   icon: React.FC<React.SVGProps<SVGSVGElement>>;
+  color: string;
+  iconColor: string;
 }
 
 export interface NavItem {
@@ -52,6 +54,7 @@ export interface Order {
   items: CartItem[];
   trackingHistory: TrackingEvent[];
   shippingAddress: Address;
+  estimatedDelivery: string;
 }
 
 export type Page =
@@ -66,7 +69,10 @@ export type Page =
   | 'product_detail'
   | 'about'
   | 'return_policy'
-  | 'order_confirmation';
+  | 'order_confirmation'
+  | 'checkout'
+  | 'category_products'
+  | 'control_panel';
 
 export interface Address {
   id: number;

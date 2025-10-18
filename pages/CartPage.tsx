@@ -8,23 +8,26 @@ import { CartIcon } from '../components/icons/CartIcon';
 import type { CartItem } from '../types';
 
 interface CartPageProps {
-  onConfirmOrder: (cartItems: CartItem[], total: number) => void;
+  onProceedToCheckout: () => void;
+  onStartShopping: () => void;
 }
 
-const CartPage: React.FC<CartPageProps> = ({ onConfirmOrder }) => {
+const CartPage: React.FC<CartPageProps> = ({ onProceedToCheckout, onStartShopping }) => {
   const { cartItems, updateQuantity, removeFromCart } = useContext(CartContext);
   const totalPrice = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
-
-  const handleCheckout = () => {
-    onConfirmOrder(cartItems, totalPrice);
-  };
 
   if (cartItems.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center text-center h-full pt-16">
         <CartIcon className="w-24 h-24 text-gray-300 mb-4" />
         <h2 className="text-2xl font-bold text-gray-700 mb-2">سلة التسوق فارغة</h2>
-        <p className="text-gray-500">أضف بعض المنتجات لبدء التسوق!</p>
+        <p className="text-gray-500 mb-6">أضف بعض المنتجات لبدء التسوق!</p>
+        <button
+          onClick={onStartShopping}
+          className="bg-green-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-green-700 transition-colors"
+        >
+          ابدأ التسوق
+        </button>
       </div>
     );
   }
@@ -35,8 +38,8 @@ const CartPage: React.FC<CartPageProps> = ({ onConfirmOrder }) => {
       {cartItems.map((item) => (
         <div key={item.id} className="bg-white p-4 rounded-lg shadow-sm flex items-center gap-4">
           <div className="w-20 h-20 bg-gray-100 rounded-md flex items-center justify-center flex-shrink-0">
-            {item.image ? (
-                <img src={item.image} alt={item.name} className="w-full h-full object-contain p-1" />
+            {item.images && item.images.length > 0 ? (
+                <img src={item.images[0]} alt={item.name} className="w-full h-full object-contain p-1" />
             ) : (
                 <ImageIcon className="w-10 h-10 text-gray-300" />
             )}
@@ -67,7 +70,7 @@ const CartPage: React.FC<CartPageProps> = ({ onConfirmOrder }) => {
                 <span className="text-lg font-medium text-gray-600">المجموع الإجمالي</span>
                 <span className="text-2xl font-bold text-green-700">{totalPrice.toFixed(2)} د.م</span>
             </div>
-            <button onClick={handleCheckout} className="w-full bg-green-600 text-white font-bold py-3 rounded-lg hover:bg-green-700 transition-colors">
+            <button onClick={onProceedToCheckout} className="w-full bg-green-600 text-white font-bold py-3 rounded-lg hover:bg-green-700 transition-colors">
                 إتمام الطلب
             </button>
         </div>

@@ -1,12 +1,12 @@
 import React, { useContext, useState } from 'react';
 import type { Product } from '../types';
-import { ImageIcon } from '../components/icons/ImageIcon';
 import { PlusIcon } from '../components/icons/PlusIcon';
 import { MinusIcon } from '../components/icons/MinusIcon';
 import { CartContext } from '../context/CartContext';
 import SubPageHeader from '../components/SubPageHeader';
 import { useRating } from '../context/RatingContext';
 import StarRating from '../components/StarRating';
+import { ImageCarousel } from '../components/ImageCarousel';
 
 interface ProductDetailPageProps {
   product: Product;
@@ -36,12 +36,8 @@ const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, onBack }
     <div className="space-y-4">
       <SubPageHeader title={product.category} onBack={onBack} />
       <div className="p-4 bg-white rounded-lg shadow-sm">
-        <div className="w-full h-64 bg-gray-100 rounded-md flex items-center justify-center mb-4">
-          {product.image ? (
-            <img src={product.image} alt={product.name} className="w-full h-full object-contain p-4" />
-          ) : (
-            <ImageIcon className="w-24 h-24 text-gray-300" />
-          )}
+        <div className="w-full h-64 bg-gray-100 rounded-md mb-4">
+            <ImageCarousel images={product.images} productName={product.name} />
         </div>
         <h1 className="text-2xl font-bold text-gray-800">{product.name}</h1>
         <p className="text-md text-gray-500 mt-1">{product.weight}</p>

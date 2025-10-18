@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import SubPageHeader from '../components/SubPageHeader';
 import { addresses as initialAddresses } from '../data/addresses';
 import type { Address } from '../types';
@@ -10,17 +10,28 @@ import { TrashIcon } from '../components/icons/TrashIcon';
 import { PlusIcon } from '../components/icons/PlusIcon';
 import AddressModal from '../components/AddressModal';
 import ConfirmationModal from '../components/ConfirmationModal';
+import { AddressCardSkeleton } from '../components/skeletons';
 
 interface AddressPageProps {
   onBack: () => void;
 }
 
 const AddressPage: React.FC<AddressPageProps> = ({ onBack }) => {
-  const [addresses, setAddresses] = useState<Address[]>(initialAddresses);
+  const [addresses, setAddresses] = useState<Address[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [addressToEdit, setAddressToEdit] = useState<Address | null>(null);
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const [addressToDelete, setAddressToDelete] = useState<number | null>(null);
+
+  useEffect(() => {
+    setIsLoading(true);
+    const timer = setTimeout(() => {
+      setAddresses(initialAddresses);
+      setIsLoading(false);
+    }, 900);
+    return () => clearTimeout(timer);
+  }, []);
 
   const handleSaveAddress = (newAddressData: Omit<Address, 'id'>) => {
     if (addressToEdit) {
@@ -63,7 +74,12 @@ const AddressPage: React.FC<AddressPageProps> = ({ onBack }) => {
     <div className="space-y-4">
       <SubPageHeader title="عناويني" onBack={onBack} />
 
-      {addresses.length === 0 ? (
+      {isLoading ? (
+        <div className="space-y-4">
+          <AddressCardSkeleton />
+          <AddressCardSkeleton />
+        </div>
+      ) : addresses.length === 0 ? (
         <div className="flex flex-col items-center justify-center text-center h-full pt-16">
           <MapPinIcon className="w-24 h-24 text-gray-300 mb-4" />
           <h2 className="text-2xl font-bold text-gray-700 mb-2">لا توجد عناوين محفوظة</h2>

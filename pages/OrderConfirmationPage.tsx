@@ -3,7 +3,7 @@ import type { Order } from '../types';
 import { CheckCircleIcon } from '../components/icons/CheckCircleIcon';
 import { PackageIcon } from '../components/icons/PackageIcon';
 import { HomeIcon } from '../components/icons/HomeIcon';
-import { CalendarIcon } from '../components/icons/CalendarIcon';
+import { ClockIcon } from '../components/icons/ClockIcon';
 import { MapPinIcon } from '../components/icons/MapPinIcon';
 
 interface OrderConfirmationPageProps {
@@ -24,14 +24,6 @@ const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({ order, on
       </div>
     );
   }
-
-  const getEstimatedDeliveryDate = (orderDate: string) => {
-    const date = new Date(orderDate);
-    date.setDate(date.getDate() + 3); // Add 3 days for delivery
-    return date.toLocaleDateString('ar-MA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-  };
-
-  const estimatedDelivery = getEstimatedDeliveryDate(order.date);
 
   return (
     <div className="space-y-4">
@@ -61,10 +53,10 @@ const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({ order, on
       <div className="bg-white p-4 rounded-lg shadow-sm text-right space-y-4">
         <div>
           <h2 className="font-bold text-gray-800 mb-2 flex items-center gap-2">
-            <CalendarIcon className="w-5 h-5 text-gray-500" />
+            <ClockIcon className="w-5 h-5 text-gray-500" />
             <span>موعد التوصيل المتوقع</span>
           </h2>
-          <p className="text-gray-600 mr-7">{estimatedDelivery}</p>
+          <p className="text-gray-600 mr-7">{order.estimatedDelivery}</p>
         </div>
         {order.shippingAddress && (
           <div className="border-t pt-4">
@@ -81,11 +73,11 @@ const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({ order, on
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3 mt-4">
-        <button onClick={() => onTrackOrder(order)} className="w-full flex-1 bg-green-600 text-white font-bold py-3 rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center gap-2">
+        <button onClick={() => onTrackOrder(order)} className="w-full flex-1 bg-green-600 text-white font-bold py-3 rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
             <PackageIcon className="w-5 h-5"/>
             <span>تتبع الطلب</span>
         </button>
-        <button onClick={onGoHome} className="w-full flex-1 bg-gray-100 text-gray-700 font-bold py-3 rounded-lg hover:bg-gray-200 transition-colors flex items-center justify-center gap-2">
+        <button onClick={onGoHome} className="w-full flex-1 bg-gray-100 text-gray-700 font-bold py-3 rounded-lg hover:bg-gray-200 transition-colors flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400">
             <HomeIcon className="w-5 h-5"/>
             <span>العودة إلى الرئيسية</span>
         </button>

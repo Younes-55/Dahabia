@@ -10,7 +10,7 @@ import SignUpModal from './components/SignUpModal';
 import AIAssistantButton from './components/AIAssistantButton';
 import AIAssistantChat from './components/AIAssistantChat';
 import LoadingSpinner from './components/LoadingSpinner';
-import { products } from './data/products';
+import { products as initialProducts } from './data/products';
 import { orders as initialOrders } from './data/orders';
 import { addresses } from './data/addresses';
 import type { Product, SignUpStep, Order, Page, CartItem } from './types';
@@ -24,6 +24,9 @@ import ReturnPolicyPage from './pages/ReturnPolicyPage';
 import BackToTopButton from './components/BackToTopButton';
 import OrderConfirmationPage from './pages/OrderConfirmationPage';
 import { RatingProvider } from './context/RatingContext';
+import CheckoutPage from './pages/CheckoutPage';
+import CategoryProductsPage from './pages/CategoryProductsPage';
+import ControlPanelPage from './pages/ControlPanelPage';
 
 function AppContent() {
   const [currentPage, setCurrentPage] = useState<Page>('home');
@@ -37,11 +40,13 @@ function AppContent() {
   const [isLoading, setIsLoading] = useState(true);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [allOrders, setAllOrders] = useState<Order[]>(initialOrders);
+  const [allProducts, setAllProducts] = useState<Product[]>(initialProducts);
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
 
-  const { clearCart } = useContext(CartContext);
+  const { cartItems, clearCart } = useContext(CartContext);
   
   const pageToTabMapping: Record<Page, string> = {
     home: 'الرئيسية',
@@ -56,6 +61,9 @@ function AppContent() {
     about: 'المزيد',
     return_policy: 'المزيد',
     order_confirmation: 'السلة',
+    checkout: 'السلة',
+    category_products: 'الرئيسية',
+    control_panel: 'المزيد',
   };
   const activeTab = pageToTabMapping[currentPage] || 'الرئيسية';
 
@@ -84,7 +92,7 @@ function AppContent() {
     setIsFiltered(isFiltering);
 
     if (isFiltering) {
-      const results = products.filter(product => {
+      const results = allProducts.filter(product => {
         const nameMatches = product.name.toLowerCase().includes(query);
         const saleMatches = showOnSaleOnly ? product.onSale : true;
         return nameMatches && saleMatches;
@@ -94,7 +102,7 @@ function AppContent() {
     } else {
       setFilteredProducts([]);
     }
-  }, [searchQuery, showOnSaleOnly]);
+  }, [searchQuery, showOnSaleOnly, allProducts, currentPage]);
 
   const handlePhoneSubmit = (phone: string) => {
     setPhoneNumber(phone);
@@ -112,6 +120,7 @@ function AppContent() {
   const handleTabChange = (tab: string) => {
     setSelectedOrder(null);
     setSelectedProduct(null);
+    setSelectedCategory(null);
     setConfirmedOrder(null);
     switch (tab) {
       case 'الرئيسية':
@@ -137,7 +146,13 @@ function AppContent() {
   
   const handleNavigate = (page: Page) => setCurrentPage(page);
 
-  const handleConfirmOrder = (cartItems: CartItem[], total: number) => {
+  const handleCategorySelect = (categoryName: string) => {
+    setSelectedCategory(categoryName);
+    setCurrentPage('category_products');
+    window.scrollTo(0, 0);
+  };
+
+  const handleConfirmOrder = (cartItemsForOrder: CartItem[], total: number, estimatedDelivery: string) => {
     const defaultShippingAddress = addresses.find(addr => addr.isDefault);
 
     if (!defaultShippingAddress) {
@@ -152,9 +167,10 @@ function AppContent() {
       date: new Date().toISOString().split('T')[0],
       status: 'pending',
       total,
-      items: cartItems,
+      items: cartItemsForOrder,
       trackingHistory: [{ status: 'pending', date: new Date().toISOString() }],
       shippingAddress: defaultShippingAddress,
+      estimatedDelivery: estimatedDelivery,
     };
 
     setAllOrders(prevOrders => [newOrder, ...prevOrders]);
@@ -164,6 +180,16 @@ function AppContent() {
     window.scrollTo(0, 0);
   };
 
+  const handleAddProduct = (productData: Omit<Product, 'id' | 'rating' | 'ratingCount'>) => {
+    const newProduct: Product = {
+      id: Date.now(),
+      rating: 0,
+      ratingCount: 0,
+      ...productData,
+    };
+    setAllProducts(prevProducts => [newProduct, ...prevProducts]);
+  };
+
   const renderPage = () => {
     if (selectedProduct) {
       return <ProductDetailPage product={selectedProduct} onBack={() => setSelectedProduct(null)} />;
@@ -171,23 +197,51 @@ function AppContent() {
     if (selectedOrder) {
       return <OrderTrackingPage order={selectedOrder} onBack={() => { setSelectedOrder(null); setCurrentPage('orders'); }} />;
     }
+    if (selectedCategory && currentPage === 'category_products') {
+      return <CategoryProductsPage products={allProducts} categoryName={selectedCategory} onBack={() => { setSelectedCategory(null); setCurrentPage('home'); }} onProductSelect={setSelectedProduct} />;
+    }
     switch (currentPage) {
       case 'home':
-        return <HomePage filteredProducts={filteredProducts} isFiltered={isFiltered} onSignUpClick={() => setSignUpStep('form')} onProductSelect={setSelectedProduct}/>;
+        return <HomePage products={allProducts} filteredProducts={filteredProducts} isFiltered={isFiltered} onSignUpClick={() => setSignUpStep('form')} onProductSelect={setSelectedProduct} onCategorySelect={handleCategorySelect} />;
       case 'cart':
-        return <CartPage onConfirmOrder={handleConfirmOrder} />;
+        return <CartPage onProceedToCheckout={() => setCurrentPage('checkout')} onStartShopping={() => handleTabChange('الرئيسية')} />;
       case 'orders':
         return <OrdersPage orders={allOrders} onOrderSelect={setSelectedOrder} />;
       case 'profile':
         return <ProfilePage onNavigate={handleNavigate} onOpenChat={() => setIsAIChatOpen(true)} currentPage={currentPage} />;
       case 'wishlist':
-        return <WishlistPage onBack={() => setCurrentPage('profile')} onProductSelect={setSelectedProduct} />;
+        return <WishlistPage products={allProducts} onBack={() => setCurrentPage('profile')} onProductSelect={setSelectedProduct} />;
       case 'addresses':
         return <AddressPage onBack={() => setCurrentPage('profile')} />;
       case 'about':
         return <AboutPage onBack={() => setCurrentPage('profile')} />;
       case 'return_policy':
         return <ReturnPolicyPage onBack={() => setCurrentPage('profile')} />;
+      case 'control_panel':
+        return <ControlPanelPage onBack={() => setCurrentPage('profile')} onAddProduct={handleAddProduct} />;
+      case 'checkout': {
+        const total = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+        const defaultShippingAddress = addresses.find(addr => addr.isDefault);
+
+        if (!defaultShippingAddress) {
+            alert("الرجاء تحديد عنوان توصيل إفتراضي أولاً.");
+            setCurrentPage('addresses');
+            return <AddressPage onBack={() => setCurrentPage('profile')} />;
+        }
+
+        if (cartItems.length === 0) {
+            setCurrentPage('cart');
+            return <CartPage onProceedToCheckout={() => setCurrentPage('checkout')} onStartShopping={() => handleTabChange('الرئيسية')} />;
+        }
+
+        return <CheckoutPage 
+            cartItems={cartItems}
+            totalPrice={total}
+            shippingAddress={defaultShippingAddress}
+            onConfirmOrder={(estimatedDelivery) => handleConfirmOrder(cartItems, total, estimatedDelivery)}
+            onBackToCart={() => setCurrentPage('cart')} 
+        />;
+      }
       case 'order_confirmation':
         return confirmedOrder ? (
           <OrderConfirmationPage 
@@ -201,9 +255,9 @@ function AppContent() {
               setCurrentPage('home'); 
             }}
           />
-        ) : <CartPage onConfirmOrder={handleConfirmOrder} />;
+        ) : <CartPage onProceedToCheckout={() => setCurrentPage('checkout')} onStartShopping={() => handleTabChange('الرئيسية')} />;
       default:
-        return <HomePage filteredProducts={filteredProducts} isFiltered={isFiltered} onSignUpClick={() => setSignUpStep('form')} onProductSelect={setSelectedProduct} />;
+        return <HomePage products={allProducts} filteredProducts={filteredProducts} isFiltered={isFiltered} onSignUpClick={() => setSignUpStep('form')} onProductSelect={setSelectedProduct} onCategorySelect={handleCategorySelect} />;
     }
   };
   
@@ -211,7 +265,7 @@ function AppContent() {
     return <LoadingSpinner />;
   }
 
-  const subPages: Page[] = ['wishlist', 'addresses', 'about', 'return_policy', 'order_confirmation'];
+  const subPages: Page[] = ['wishlist', 'addresses', 'about', 'return_policy', 'order_confirmation', 'checkout', 'category_products', 'control_panel'];
   const showHeader = !selectedProduct && !selectedOrder && !subPages.includes(currentPage);
 
   return (
